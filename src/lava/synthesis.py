@@ -2,22 +2,47 @@
 # Lava : lesson synthesis.
 src/lava/synthesis.py
 """
+from typing import Final
+
 from lava.structures import Note, NotePropertyError, Properties
 
 Index = tuple[int, int, int]
+INDEX_PROPERTIES: Final[list[str]] = ["section", "subsection", "index"]
+
+def check_index_property(
+    note: Note, 
+    properties: Properties, 
+    property: str,
+) -> None | Exception:
+    """
+    Test a given `property` and returns :
+    - `None` if everything is correct ;
+    - an `Exception` else. 
+    """
+    if property not in properties:
+        return NotePropertyError(note, property, "Property missing")
+    try:
+        int(properties[property])  # type: ignore
+    except TypeError as error:
+        return NotePropertyError(
+            note, property, f"Type mismatch (`{error}`)"
+        )
+    return
 
 def create_index(note: Note) -> Index:
-    properties: Properties = note.get_properties()
-    checks: list[str] = ["section", "subsection", "index"]
-    for check in checks:
-        if check not in properties:
-            raise NotePropertyError(note, check, "Property missing")
-        try:
-            int(properties[check])  # type: ignore
-        except TypeError as error:
-            raise NotePropertyError(note, check, f"Type mismatch (`{error}`)")
+    """
+    Create the `Index` used to sort `Note`s.
 
-    return tuple(properties[check] for check in checks)  # type: ignore
+    Errors :
+    - raise according to `check_index_property`.
+    """
+    properties: Properties = note.get_properties()
+    
+    for property in INDEX_PROPERTIES:
+        if report := check_index_property(note, properties, property):
+            raise report
+
+    return tuple(properties[check] for check in INDEX_PROPERTIES)  # type: ignore
 
 def synthesis(notes: list[Note]) -> Note:
     """

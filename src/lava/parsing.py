@@ -68,7 +68,7 @@ def parse(data: list[str]) -> Note:
         NOTE_EMPTY
         if middle in {0, 1, len(data)}
         else Note(
-            properties=yaml_safer_load(data, middle + 1),
+            properties=yaml_safer_load(data, 1, middle),
             body="\n".join(data[middle + 1:]),
         )
     )
