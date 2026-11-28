@@ -1,2 +1,6 @@
-def main() -> None:
-    print("Hello from lava!")
+"""
+# Lava.
+src/lava/__init__.py
+
+External Obsidian tools.
+"""
