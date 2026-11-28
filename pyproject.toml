@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Detroix23", email = "detroix23@gmail.com" }
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.14"
 dependencies = [
     "pyyaml>=6.0.3",
 ]
@@ -21,4 +21,15 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "ipykernel>=6.31.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+# Set the maximum line length to 79.
+line-length = 79
+
+[tool.ruff.lint]
+# Add the `line-too-long` rule to the enforced rule set. By default, Ruff omits rules that
+# overlap with the use of a formatter, like Black, but we can override this behavior by
+# explicitly adding the rule.
+extend-select = ["E501"]

@@ -3,10 +3,12 @@
 src/lava/parsing.py
 """
 import pathlib
-import yaml
 from typing import Final
 
-from lava.structures import Properties, Note, NOTE_EMPTY
+import yaml
+from yaml import scanner
+
+from lava.structures import NOTE_EMPTY, Note, Properties, try_except
 
 PROPERTIES_SEPARATOR: Final[str] = "---"
 
@@ -41,17 +43,32 @@ def index_properties(data: list[str]) -> int:
         else 0
     )
 
+def yaml_safer_load(
+    data: list[str], 
+    start: int, 
+    end: int | None = None
+) -> Properties:
+    return try_except(
+        success=lambda: yaml.safe_load("\n".join(
+            data[start:end if end is not None else len(data)]
+        )),
+        failure=lambda failure: {"parsing_failed": str(failure)},
+        exceptions=(scanner.ScannerError,)
+    )
+    #return yaml.safe_load("\n".join(data[start:end]))
 
 def parse(data: list[str]) -> Note:
     """
-    Parse the raw string data of a note.
+    Parse the raw string data of a note to extract :
+    - top file formatted YAML `properties` ;
+    - note `body` ;
     """
     middle: int = index_properties(data)
     return (
         NOTE_EMPTY
         if middle in {0, 1, len(data)}
         else Note(
-            properties=yaml.safe_load("\n".join(data[1:middle])),
+            properties=yaml_safer_load(data, middle + 1),
             body="\n".join(data[middle + 1:]),
         )
     )
